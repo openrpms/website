@@ -21,6 +21,7 @@ Our IRIS build follows IHS as closely as we can make it: the FOIA database, then
 YottaDB is an open-source M engine, built on GT.M, which has a long record of running VistA, the VA system RPMS descends from.
 It needs no license, so anyone can run RPMS on their own machine to learn it, test against it or build on it.
 Two engines widen the circle of people who can take part, without asking anyone to leave the engine they run.
+That is how OpenRPMS works generally: it starts with people, who they are and what they need, and then the interfaces, backends and infrastructure that serve those needs.
 
 ## A short primer
 
@@ -117,35 +118,13 @@ Those four kinds are the *conversion*: what it takes to run IHS RPMS as released
 They owe nothing upstream, and we expect the count to shrink as settings retire passes.
 A defect in IHS's code is a different class, because it fails on any engine: it is confirmed on IRIS and noted for IHS, and its fix is meant to ship as a KIDS patch.
 
-## A fresh example: TROLLBACK
+## A fresh example
 
-A scheduler, in the Windows scheduling client, asks to restore a cancelled appointment that turns out not to be on file.
-IHS's routine finds no such appointment, rolls back its transaction, and calls its error routine, which rolls back again (`BSDX08`):
-
-```
- I '$D(^BSDXAPPT(BSDXAPTID,0)) TROLLBACK  D ERR(BSDXI+1,"Invalid Appointment ID") Q
- ...
-ERR(BSDXI,BSDXERR) ;Error processing
- S BSDXI=BSDXI+1
- S BSDXERR=$TR(BSDXERR,"^","~")
- TROLLBACK
-```
-
-On YottaDB, the second `TROLLBACK` stopped with an error, because no transaction was open, so the scheduler would have seen a server error instead of the reason.
-Before deciding anything, we ran the same call on IRIS: it answered "Invalid Appointment ID", because there a `TROLLBACK` with nothing to roll back does nothing.
+When IHS's scheduling routine refuses a request, for instance to restore an appointment that isn't cancelled, it rolls back its transaction and then calls its error routine, which rolls back again.
+On IRIS, a rollback with nothing left to roll back does nothing, and the scheduler sees the reason; we ran one of these refusals on IRIS to be sure.
+On YottaDB the second rollback is an error, so the scheduler would see a server error instead.
 IHS's code does what IHS meant on the engine IHS runs, so this is a dialect difference, not a defect to report.
-
-The approach, decided on November 27, is one mechanical rule in the conversion:
-
-```
- TROLLBACK
- TROLLBACK:$TLEVEL
-```
-
-`$TLEVEL` counts the open transactions, and the `:$TLEVEL` condition runs the command only when there is one: the meaning IRIS already gives the bare command.
-Like every rule, it will be counted in the ledger as dialect.
-It is not built yet.
-It is done when the same call answers "Invalid Appointment ID" on YottaDB, and a scan reports how many stock routines the rule touches.
+The approach, decided in November and not built yet, is one mechanical rule: `TROLLBACK` becomes `TROLLBACK:$TLEVEL`, which rolls back only when a transaction is open, the meaning IRIS already gives it.
 
 ## See it yourself
 
