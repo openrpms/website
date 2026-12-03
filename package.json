@@ -8,7 +8,7 @@
   "scripts": {
     "build:css": "npx @tailwindcss/cli -i ./assets/css/tailwind.css -o ./assets/css/main.css --minify",
     "build": "npm run build:css",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "python3 script/check_install_page.py"
   },
   "repository": {
     "type": "git",

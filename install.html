@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "Install RPMS"
-description: "Three ways in: run RPMS on YottaDB, which is open source, run it on IRIS with your own license, or take our KIDS patches into a YottaDB RPMS you already run. Each path ends in a check that tells you it worked."
+description: "A server image with brokers and a terminal. Run the public YottaDB image, or the IRIS and KIDS paths when their repository opens. Each command says which build you got, and stops when it has not worked."
 ---
 
 <div class="bg-white dark:bg-neutral-950">
@@ -13,6 +13,11 @@ description: "Three ways in: run RPMS on YottaDB, which is open source, run it o
       <h1 class="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white sm:text-5xl">
         Install RPMS
       </h1>
+      <p class="mt-4 text-lg text-neutral-600 dark:text-neutral-400">
+        This page installs a server: brokers and a terminal.
+        The image has no clinical desktop and no web UI.
+        IHS distributes those interfaces to sites, and a program you write talks to the brokers.
+      </p>
       <p class="mt-4 text-lg text-neutral-600 dark:text-neutral-400">
         Each release of RPMS is built from the public IHS files, checked, and published with its evidence.
         There are three ways in, depending on where you start.
@@ -171,6 +176,72 @@ description: "Three ways in: run RPMS on YottaDB, which is open source, run it o
         </p>
       </section>
 
+      <section id="ports">
+        <h2 class="text-2xl font-bold text-neutral-900 dark:text-white mb-6">
+          Ports
+        </h2>
+        <p class="mb-4 text-neutral-600 dark:text-neutral-400">
+          Ask a broker on the port for that engine.
+          On YottaDB, 9100 is the CIA broker.
+          On IRIS, 9100 is the XWB broker, and CIA is on 9200.
+        </p>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left text-sm text-neutral-600 dark:text-neutral-400">
+            <thead>
+              <tr class="border-b border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white">
+                <th class="py-2 pr-4 font-semibold">Engine</th>
+                <th class="py-2 pr-4 font-semibold">Broker</th>
+                <th class="py-2 pr-4 font-semibold">In the container</th>
+                <th class="py-2 font-semibold">On your machine</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+              <tr>
+                <td class="py-2 pr-4 font-medium text-neutral-900 dark:text-white">YottaDB</td>
+                <td class="py-2 pr-4">CIA, for VueCentric and rpms-rpc</td>
+                <td class="py-2 pr-4">9100</td>
+                <td class="py-2">127.0.0.1:9100</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 font-medium text-neutral-900 dark:text-white">YottaDB</td>
+                <td class="py-2 pr-4">BMX, for iCare and .NET clients</td>
+                <td class="py-2 pr-4">9101</td>
+                <td class="py-2">127.0.0.1:9101</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 font-medium text-neutral-900 dark:text-white">YottaDB</td>
+                <td class="py-2 pr-4">Terminal, over SSH</td>
+                <td class="py-2 pr-4">22</td>
+                <td class="py-2">127.0.0.1:2222</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 font-medium text-neutral-900 dark:text-white">IRIS</td>
+                <td class="py-2 pr-4">CIA, for VueCentric and rpms-rpc</td>
+                <td class="py-2 pr-4">9200</td>
+                <td class="py-2"><code>docker port rpms-iris</code></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 font-medium text-neutral-900 dark:text-white">IRIS</td>
+                <td class="py-2 pr-4">XWB</td>
+                <td class="py-2 pr-4">9100</td>
+                <td class="py-2">When a deploy starts it. YottaDB does not serve XWB.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 font-medium text-neutral-900 dark:text-white">IRIS</td>
+                <td class="py-2 pr-4">BMX, for iCare and .NET clients</td>
+                <td class="py-2 pr-4">9101</td>
+                <td class="py-2">With <code>PUBLISH_BROKERS=1</code>, then <code>docker port rpms-iris</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-4 text-neutral-600 dark:text-neutral-400">
+          Path 1 publishes the YottaDB ports on the left of <code>-p</code>.
+          The IRIS standup prints where each port landed, and <code>docker port</code> shows the same map.
+          The hello world below prints the host and port it used.
+        </p>
+      </section>
+
       <section>
         <h2 class="text-2xl font-bold text-neutral-900 dark:text-white mb-6">
           Before you start
@@ -204,6 +275,9 @@ description: "Three ways in: run RPMS on YottaDB, which is open source, run it o
           The verify code is the access code followed by <code>!!</code>.
         </p>
         <ul class="list-disc space-y-2 pl-6 text-neutral-600 dark:text-neutral-400">
+          <li>
+            MANAGER,SYSTEM, the operator, on the demo profile: <code>SYS123</code> / <code>RPMS.000</code>
+          </li>
           <li>
             PROFILE,MD, a physician: <code>PMD123</code> / <code>PMD123!!</code>
           </li>
@@ -252,27 +326,74 @@ description: "Three ways in: run RPMS on YottaDB, which is open source, run it o
           </div>
         </dl>
         <p class="mb-4 text-neutral-600 dark:text-neutral-400">
-          One command pulls the newest YottaDB release and runs it.
-          No account or login is needed.
+          The public image is <code>ghcr.io/lakeraven/openrpms</code>.
+          <code>latest</code> is the demo profile: synthetic patients, staff personas, and the operator pair in the list above.
+          No account or login is needed to pull it.
           Set any password you like for the terminal's SSH account.
         </p>
-        <p
-          class="mb-4 font-medium text-neutral-800 dark:text-neutral-200"
-        >
-          The public image is coming soon: it is published once a licensing question is answered, and until then this pull is refused as unauthorized.
+        <p class="mb-4 text-neutral-600 dark:text-neutral-400">
+          Three different actions follow.
+          An install or an update pulls on purpose, because <code>docker run</code> otherwise keeps a <code>latest</code> you already have and never says so.
+          A tag you were handed, already on this machine, stays with <code>--pull=never</code> so Docker does not ask the registry.
+          A test you want to repeat names an immutable digest, also with <code>--pull=never</code>.
         </p>
-        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>docker run -d --name rpms \
+        <h3 class="text-lg font-semibold text-neutral-900 dark:text-white mb-3">
+          Install or update
+        </h3>
+        <p class="mb-4 text-neutral-600 dark:text-neutral-400">
+          <code>TZ</code> is an example, US Pacific as a POSIX rule.
+          Use your own.
+          <code>EST5EDT,M3.2.0,M11.1.0</code> is US Eastern.
+          A name such as <code>America/Los_Angeles</code> does not work: the image has no zone files.
+          Without <code>TZ</code> the clock runs UTC.
+        </p>
+        {% raw %}
+        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>docker pull ghcr.io/lakeraven/openrpms:latest
+docker run -d --name rpms --platform linux/amd64 --pull=always \
   -p 127.0.0.1:9100:9100 \
   -p 127.0.0.1:9101:9101 \
   -p 127.0.0.1:2222:22 \
   -e RPMS_SSH_PASSWORD='choose-one' \
+  -e TZ='PST8PDT,M3.2.0,M11.1.0' \
   ghcr.io/lakeraven/openrpms:latest
-docker logs -f rpms                   # wait for "TaskMan live", then Ctrl-C</code></pre>
+until [ "$(docker inspect -f '{{.State.Health.Status}}' rpms)" = healthy ]; do sleep 2; done
+docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}} {{index .Config.Labels "org.openrpms.profile"}}' rpms</code></pre>
+        {% endraw %}
         <p class="mt-4 mb-4 text-neutral-600 dark:text-neutral-400">
+          The last line is the build you are running, and its profile.
+          It looks like <code>bcer-9.0-&lt;date&gt;-&lt;commit&gt;-ydb demo</code>.
+          <code>docker logs rpms</code> includes <code>TaskMan live</code> once the health check is healthy.
           Every port is published on 127.0.0.1, so only this machine can reach it.
           Keep it that way: the brokers speak plaintext and are meant for your own machine or a private network.
-          To stay on one release, put its name in place of <code>latest</code>, for example <code>ghcr.io/lakeraven/openrpms:bcer-9.0-&lt;date&gt;-&lt;commit&gt;-ydb</code>.
         </p>
+        <h3 class="text-lg font-semibold text-neutral-900 dark:text-white mb-3">
+          A release you already have
+        </h3>
+        <p class="mb-4 text-neutral-600 dark:text-neutral-400">
+          Use the release tag, and do not pull.
+          This is the image someone handed you, or one you chose to stay on.
+        </p>
+        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>docker run -d --name rpms --platform linux/amd64 --pull=never \
+  -p 127.0.0.1:9100:9100 \
+  -p 127.0.0.1:9101:9101 \
+  -p 127.0.0.1:2222:22 \
+  -e RPMS_SSH_PASSWORD='choose-one' \
+  -e TZ='PST8PDT,M3.2.0,M11.1.0' \
+  ghcr.io/lakeraven/openrpms:bcer-9.0-&lt;date&gt;-&lt;commit&gt;-ydb</code></pre>
+        <h3 class="mt-6 text-lg font-semibold text-neutral-900 dark:text-white mb-3">
+          Repeat a test
+        </h3>
+        <p class="mb-4 text-neutral-600 dark:text-neutral-400">
+          Pin the digest from <code>docker pull</code>.
+          The same digest is the same image, and <code>--pull=never</code> keeps it that way.
+        </p>
+        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>docker run -d --name rpms --platform linux/amd64 --pull=never \
+  -p 127.0.0.1:9100:9100 \
+  -p 127.0.0.1:9101:9101 \
+  -p 127.0.0.1:2222:22 \
+  -e RPMS_SSH_PASSWORD='choose-one' \
+  -e TZ='PST8PDT,M3.2.0,M11.1.0' \
+  ghcr.io/lakeraven/openrpms@sha256:&lt;digest&gt;</code></pre>
         <p class="mt-4 mb-4 text-neutral-600 dark:text-neutral-400">
           The first run downloads about 6 GB.
           Once the image is local, it reaches "TaskMan live" in under a minute.
@@ -307,9 +428,96 @@ Select IHS Core &lt;TEST ACCOUNT&gt; Option:</code></pre>
         </p>
         <p class="mt-4 text-neutral-600 dark:text-neutral-400">
           Everything you change lives inside the container.
-          <code>docker rm -f rpms</code> removes it, and the next <code>docker run</code> starts again from the release.
           A new container has a new host key, so before you connect to it, forget the old one with <code>ssh-keygen -R '[127.0.0.1]:2222'</code>.
         </p>
+        <h3 class="mt-8 text-lg font-semibold text-neutral-900 dark:text-white mb-3">
+          Stop, start, reset, upgrade
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left text-sm text-neutral-600 dark:text-neutral-400">
+            <thead>
+              <tr class="border-b border-neutral-200 dark:border-neutral-800 text-neutral-900 dark:text-white">
+                <th class="py-2 pr-4 font-semibold">You want to</th>
+                <th class="py-2 pr-4 font-semibold">Command</th>
+                <th class="py-2 font-semibold">What remains</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+              <tr>
+                <td class="py-2 pr-4 font-medium text-neutral-900 dark:text-white">Stop</td>
+                <td class="py-2 pr-4"><code>docker stop rpms</code></td>
+                <td class="py-2">The container, and everything you changed in it. The brokers go quiet.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 font-medium text-neutral-900 dark:text-white">Start again</td>
+                <td class="py-2 pr-4"><code>docker start rpms</code></td>
+                <td class="py-2">The same container and the same data. Wait until it is healthy.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 font-medium text-neutral-900 dark:text-white">Reset</td>
+                <td class="py-2 pr-4"><code>docker rm -f rpms</code>, then <code>docker run</code> again</td>
+                <td class="py-2">Nothing. The next run is the image as published.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 font-medium text-neutral-900 dark:text-white">Upgrade</td>
+                <td class="py-2 pr-4"><code>docker pull</code>, then <code>docker rm -f rpms</code>, then <code>docker run</code> the new image</td>
+                <td class="py-2">Nothing from the old container. Do not mount an old container's <code>/data</code> into a newer image.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3
+          id="base"
+          class="mt-10 text-lg font-semibold text-neutral-900 dark:text-white mb-3"
+        >
+          The base profile
+        </h3>
+        <p class="mb-4 text-neutral-600 dark:text-neutral-400">
+          The base profile is the same release with no demo clinic.
+          No synthetic patients, and no published staff passwords.
+          Its tag is the demo image's version with <code>-base</code> on the end, for example <code>ghcr.io/lakeraven/openrpms:bcer-9.0-&lt;date&gt;-&lt;commit&gt;-ydb-base</code>.
+          Pull it the same way, with <code>docker pull</code> and <code>--pull=always</code>.
+        </p>
+        <p class="mb-4 text-neutral-600 dark:text-neutral-400">
+          The first five minutes are the operator, then one read that needs no patient.
+          The base image ships no published operator pair.
+          You set one, and the command refuses any access code this page publishes, including <code>SYS123</code> and <code>PMD123</code>.
+          It reads the pair from stdin, prints <code>EXPLICIT SUCCESS</code> or <code>EXPLICIT FAILURE</code>, and exits nonzero when it has not filed the pair.
+        </p>
+        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>printf '%s' 'choose-access;choose-verify' | docker exec -i rpms rpms_operator_pair</code></pre>
+        <p class="mt-4 mb-4 text-neutral-600 dark:text-neutral-400">
+          Sign on over SSH as MANAGER,SYSTEM with that pair.
+          You know the pair worked when the greeting names MANAGER,SYSTEM.
+          The read-only check is the CIA broker on 9100, with no sign-on and no patient: message 1 of <code>CIANBRPC DIALOG</code> comes back with the text you sent wrapped in the broker's own message.
+          That reply is the round trip, not an error.
+          An empty patient list is the right result on this profile.
+          The hello world further down expects the demo profile's patients, so use that script on <code>latest</code>.
+        </p>
+        {% raw %}
+        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code># base-check.rb
+require "rpms_rpc/cia_client"
+
+host = ENV.fetch("RPMS_HOST", "127.0.0.1")
+port = Integer(ENV.fetch("RPMS_PORT", "9100"))
+client = RpmsRpc::CiaClient.new(host: host, port: port)
+puts "endpoint: CIA #{host}:#{port}"
+begin
+  client.connect
+  reply = client.call_rpc("CIANBRPC DIALOG", 1, "Hello, RPMS")
+  text = reply.map { |line| line.to_s }.join("\n")
+  unless text.include?("Hello, RPMS")
+    warn "base check: the broker did not echo Hello, RPMS"
+    exit 1
+  end
+  puts "EXPLICIT SUCCESS: broker answered on #{host}:#{port}, with no sign-on and no patients"
+rescue StandardError => e
+  warn "base check failed: #{e.class}: #{e.message}"
+  exit 1
+ensure
+  client&.disconnect
+end</code></pre>
+        {% endraw %}
       </section>
 
       <section id="iris">
@@ -339,22 +547,39 @@ Select IHS Core &lt;TEST ACCOUNT&gt; Option:</code></pre>
             </dd>
           </div>
         </dl>
-        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>TAG=$(curl -s "https://api.github.com/repos/lakeraven/openrpms/releases?per_page=100" \
-  | jq -r '[.[] | select(.tag_name | endswith("-iris"))][0].tag_name')
-echo "$TAG"                           # the newest -iris release
-URL=https://github.com/lakeraven/openrpms/releases/download/$TAG
+        <p class="mb-4 text-neutral-600 dark:text-neutral-400">
+          The blocks below are bash.
+          <code>curl -f</code> stops on an HTTP error, and nothing is decompressed or stood up until the tag is a real release and both checksums match.
+          A 404, an empty release list, or a body that is not a list of releases exits nonzero before <code>gunzip</code>.
+        </p>
+        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>set -euo pipefail
+body=$(curl -fsSL "https://api.github.com/repos/lakeraven/openrpms/releases?per_page=100")
+printf '%s\n' "$body" | jq -e 'type == "array"' &gt;/dev/null
+TAG=$(printf '%s\n' "$body" | jq -er '[.[] | select(.tag_name | endswith("-iris"))][0].tag_name // empty')
+if [ -z "$TAG" ]; then
+  echo "No IRIS release is published. This path opens when the openrpms repository does." &gt;&amp;2
+  exit 1
+fi
+echo "Release: $TAG"
+URL="https://github.com/lakeraven/openrpms/releases/download/${TAG}"
 for f in IRIS.DAT BMW-IRIS.DAT; do
-  curl -LO "$URL/$TAG-$f.gz"
-  curl -LO "$URL/$TAG-$f.sha256"
-  gunzip -k "$TAG-$f.gz"
+  curl -fL --retry 3 -o "${TAG}-${f}.gz" "${URL}/${TAG}-${f}.gz"
+  curl -fL --retry 3 -o "${TAG}-${f}.sha256" "${URL}/${TAG}-${f}.sha256"
 done
-shasum -a 256 -c "$TAG-IRIS.DAT.sha256" "$TAG-BMW-IRIS.DAT.sha256"
-
+shasum -a 256 -c "${TAG}-IRIS.DAT.sha256" "${TAG}-BMW-IRIS.DAT.sha256"
+gunzip -k "${TAG}-IRIS.DAT.gz" "${TAG}-BMW-IRIS.DAT.gz"</code></pre>
+        <p class="mt-4 mb-4 text-neutral-600 dark:text-neutral-400">
+          With your own license, after that block has printed the release and both checksums say <code>OK</code>:
+        </p>
+        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>set -euo pipefail
+test -n "${TAG}"
+test -s "${TAG}-IRIS.DAT"
+test -s "${TAG}-BMW-IRIS.DAT"
 git clone https://github.com/lakeraven/openrpms
-IRIS_IMAGE=containers.intersystems.com/intersystems/irishealth:&lt;your version&gt; \
+IRIS_IMAGE='containers.intersystems.com/intersystems/irishealth:&lt;your version&gt;' \
 IRIS_KEY=/path/to/iris.key \
 RPMS_SSH_PASSWORD='choose-one' \
-  openrpms/bin/standup.sh ./$TAG-IRIS.DAT</code></pre>
+  openrpms/bin/standup.sh "./${TAG}-IRIS.DAT"</code></pre>
         <p class="mt-4 text-neutral-600 dark:text-neutral-400">
           The script finds the BMW database beside the RPMS one.
           It names its container <code>rpms-iris</code>, so it does not touch path 1's <code>rpms</code>, and it never replaces a container it did not create.
@@ -382,12 +607,22 @@ VERIFY CODE: PMD123!!</code></pre>
           If one is already taken, set <code>SSH_PORT</code>, <code>SUPERSERVER_PORT</code> or <code>PORTAL_PORT</code> to another port on this machine, such as <code>127.0.0.1:12223</code>, or to <code>127.0.0.1:0</code> for any free one.
           A bare port number, without <code>127.0.0.1:</code>, opens that port to your network.
         </p>
-        <p class="mt-4 text-neutral-600 dark:text-neutral-400">
-          To try the IRIS path before you have a license, IRIS for Health Community Edition runs a release's RPMS database without its BMW database.
-          Set <code>IRIS_IMAGE=intersystems/irishealth-community:2026.2</code> and <code>BMW_NONE=1</code>, and leave out <code>IRIS_KEY</code>.
-          Community Edition limits connections and database size, and its built-in license expires a year after the image was built.
+        <p class="mt-4 mb-4 text-neutral-600 dark:text-neutral-400">
+          IRIS for Health Community Edition runs the RPMS database with no license key and no BMW database.
+          Community Edition allows 8 connections, and TaskMan's submanagers can take them all.
+          It limits database size, and its built-in license expires a year after the image was built.
           It is for evaluation, not for running a clinic.
+          BPRM needs the BMW database, so this block does not start BPRM.
+          Use the same <code>TAG</code> the download block printed, after <code>gunzip</code>.
         </p>
+        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>set -euo pipefail
+test -n "${TAG}"
+test -s "${TAG}-IRIS.DAT"
+git clone https://github.com/lakeraven/openrpms
+IRIS_IMAGE=intersystems/irishealth-community:2026.2 \
+BMW_NONE=1 \
+RPMS_SSH_PASSWORD='choose-one' \
+  openrpms/bin/standup.sh "./${TAG}-IRIS.DAT"</code></pre>
       </section>
 
       <section id="kids">
@@ -402,7 +637,7 @@ VERIFY CODE: PMD123!!</code></pre>
           <div>
             <dt class="font-semibold text-neutral-900 dark:text-white">What you get</dt>
             <dd>
-              Every YottaDB release carries the next patch of our site-local package, LAKERAVEN (namespace <code>LKR</code>), as <code>&lt;tag&gt;-LKR-1.0-&lt;n&gt;.kids</code>, with an install note beside it.
+              Every YottaDB release carries the next patch of the LAKERAVEN package (namespace <code>LKR</code>), as <code>&lt;tag&gt;-LKR-1.0-&lt;n&gt;.kids</code>, with an install note beside it.
               Patch 1 carries every routine fix; each later patch carries what changed since the one before.
               KIDS adds the package to your PACKAGE file on the first install and records each patch in its history.
               A release can also carry a stand-alone build, such as <code>LKR BMX LISTENER 1.0</code>, the BMX listener iCare uses.
@@ -413,7 +648,7 @@ VERIFY CODE: PMD123!!</code></pre>
             <dd>
               Sites running RPMS on YottaDB.
               Several of these routines are YottaDB rewrites of stock routines, and on IRIS they would replace working code.
-              A site on IRIS keeps taking IHS's own patches; our IRIS releases carry their fixes inside the database.
+              A site on IRIS keeps taking IHS's own patches; the IRIS releases carry their fixes inside the database.
             </dd>
           </div>
           <div>
@@ -427,13 +662,41 @@ VERIFY CODE: PMD123!!</code></pre>
           Download every LKR patch and its install note, then list the patches in the order they install.
           The patches are release downloads, so this command works once the openrpms repository opens, like path 2.
         </p>
-        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>curl -s "https://api.github.com/repos/lakeraven/openrpms/releases?per_page=100" \
-  | jq -r '.[].assets[] | select(.name | test("-LKR-1\\.0-[0-9]+\\.(kids|md)$")) | .browser_download_url' \
-  &gt; lkr-urls.txt
-while read -r url; do
-  curl -LO "$url"
-done &lt; lkr-urls.txt
+        <p class="mb-4 text-neutral-600 dark:text-neutral-400">
+          The release list is paged, so a single page cannot drop a later patch.
+          <code>curl -f</code> stops on an HTTP error.
+          An empty list exits nonzero before any download.
+        </p>
+        {% raw %}
+        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>set -euo pipefail
+url="https://api.github.com/repos/lakeraven/openrpms/releases?per_page=100"
+: > lkr-urls.txt
+while [ -n "$url" ]; do
+  headers=$(mktemp)
+  body=$(curl -fsSL -D "$headers" "$url")
+  printf '%s\n' "$body" | jq -e 'type == "array"' >/dev/null
+  printf '%s\n' "$body" | jq -r '.[] | .assets[]? | select(.name | test("-LKR-1\\.0-[0-9]+\\.(kids|md)$")) | .browser_download_url' >> lkr-urls.txt
+  url=$(awk 'tolower($0) ~ /^link:/ {
+    n = split($0, parts, ",")
+    for (i = 1; i <= n; i++) {
+      if (parts[i] ~ /rel="next"/ && match(parts[i], /<[^>]+>/)) {
+        print substr(parts[i], RSTART + 1, RLENGTH - 2)
+      }
+    }
+  }' "$headers")
+  rm -f "$headers"
+done
+if [ ! -s lkr-urls.txt ]; then
+  echo "No LKR patches are published. This path opens when the openrpms repository does." >&2
+  exit 1
+fi
+echo "Patch files:"
+sort -u lkr-urls.txt
+while IFS= read -r patch_url; do
+  curl -fL --retry 3 -O "$patch_url"
+done < lkr-urls.txt
 ls *-LKR-1.0-*.kids | sort -t- -k8 -n</code></pre>
+        {% endraw %}
         <p class="mt-4 mb-4 text-neutral-600 dark:text-neutral-400">
           Read the newest install note first.
           It lists the routines the patch replaces, the patch it requires, and the release that issued each earlier one.
@@ -461,8 +724,8 @@ ls *-LKR-1.0-*.kids | sort -t- -k8 -n</code></pre>
           </ul>
         </div>
         <p class="mt-4 text-neutral-600 dark:text-neutral-400">
-          Each patch is packed and checked by its release's gate, which installs it by KIDS into an older release of our image.
-          It has not yet been proven on a YottaDB RPMS other than ours, so we would like to hear how it goes on yours.
+          Each patch is packed and checked by its release's gate, which installs it by KIDS into an older release of the published image.
+          It has not yet been proven on a YottaDB RPMS other than the one these releases build, so we would like to hear how it goes on yours.
         </p>
       </section>
 
@@ -471,13 +734,24 @@ ls *-LKR-1.0-*.kids | sort -t- -k8 -n</code></pre>
           Hello world: a first call from code
         </h2>
         <p class="mb-4 text-neutral-600 dark:text-neutral-400">
+          Check Ruby before you install anything.
+          You need Ruby 4.0 or later, and Bundler.
+          On macOS, <code>/usr/bin/ruby</code> is 2.6 and stops in rpms-rpc's code.
+          Install a current Ruby with rvm (<code>rvm install 4.0</code>) or Homebrew (<code>brew install ruby</code>), and use that Ruby's <code>bundle</code>.
+        </p>
+        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>ruby -v
+bundle -v</code></pre>
+        <p class="mt-4 mb-4 text-neutral-600 dark:text-neutral-400">
           <a
             href="https://github.com/lakeraven/rpms-rpc"
             class="font-semibold underline"
           >rpms-rpc</a>
           is a Ruby client for the RPMS brokers.
-          It needs Ruby 4.0 or later, Bundler, <code>git</code>, and a C compiler for one of its gems.
-          This script signs on to the YottaDB instance from path 1 as PROFILE,MD and prints the first page of the patient list, as a chart's patient picker reads it.
+          It also needs <code>git</code>, and a C compiler for one of its gems.
+          This script signs on to the demo profile from path 1 as PROFILE,MD, a physician, over the CIA broker.
+          It prints the endpoint it used, then the first page of the patient list, as a chart's patient picker reads it with <code>ORWPT LIST ALL</code>.
+          No rows, a malformed row, a refused sign-on, or a connection failure each exit nonzero.
+          The session is closed in <code>ensure</code>.
           Put the two files in a new directory.
         </p>
         <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code># Gemfile
@@ -486,31 +760,76 @@ gem "rpms-rpc", git: "https://github.com/lakeraven/rpms-rpc"</code></pre>
         <pre class="mt-4 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code># hello.rb
 require "rpms_rpc/cia_client"
 
-client = RpmsRpc::CiaClient.new(host: "127.0.0.1", port: 9100)
-client.connect
-client.authenticate(ENV.fetch("RPMS_ACCESS_CODE"), ENV.fetch("RPMS_VERIFY_CODE"))
-
-client.call_rpc("ORWPT LIST ALL", "", "1").first(5).each do |line|
-  dfn, name = line.split("^")
-  puts "#{dfn}  #{name}"
-end
-
-client.disconnect</code></pre>
+host = ENV.fetch("RPMS_HOST", "127.0.0.1")
+port = Integer(ENV.fetch("RPMS_PORT", "9100"))
+client = RpmsRpc::CiaClient.new(host: host, port: port)
+puts "endpoint: CIA #{host}:#{port} as PROFILE,MD"
+begin
+  client.connect
+  client.authenticate(ENV.fetch("RPMS_ACCESS_CODE"), ENV.fetch("RPMS_VERIFY_CODE"))
+  rows = client.call_rpc("ORWPT LIST ALL", "", "1").map { |line| line.to_s }
+  unless rows.size &gt;= 5 &amp;&amp; rows.all? { |line| line.match?(/\A\d+\^[A-Z]/) }
+    warn "hello world: expected at least 5 rows of DFN^NAME, got #{rows.size}"
+    exit 1
+  end
+  rows.first(5).each do |line|
+    dfn, name = line.split("^")
+    puts "#{dfn}  #{name}"
+  end
+  puts "EXPLICIT SUCCESS: #{rows.size} patients on CIA #{host}:#{port}"
+rescue StandardError =&gt; e
+  warn "hello world failed: #{e.class}: #{e.message}"
+  exit 1
+ensure
+  client&amp;.disconnect
+end</code></pre>
         <pre class="mt-4 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>bundle install
-RPMS_ACCESS_CODE=PMD123 RPMS_VERIFY_CODE='PMD123!!' bundle exec ruby hello.rb
-990051  ALPHA,AVERY
-990001  ALPHA,CASEY
-990027  ANCHOR,JAMIE
-990050  ASHGROVE,SAM
-990028  BEACON,DREW</code></pre>
+RPMS_ACCESS_CODE=PMD123 RPMS_VERIFY_CODE='PMD123!!' bundle exec ruby hello.rb</code></pre>
         <div class="mt-6 rounded-lg border border-green-300 dark:border-green-800 bg-green-50 dark:bg-green-950 p-5">
           <p class="font-semibold text-green-950 dark:text-green-100">
             You know it worked when
           </p>
           <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-green-950 dark:text-green-100">
-            <li>It prints five lines, each a patient's internal number and name from the demo clinic's synthetic patients.</li>
+            <li>It prints <code>endpoint: CIA 127.0.0.1:9100 as PROFILE,MD</code>.</li>
+            <li>It prints five lines, each a patient's internal number and name from the demo clinic's synthetic patients, such as <code>990051  ALPHA,AVERY</code>.</li>
+            <li>The last line is <code>EXPLICIT SUCCESS</code> and the process exits 0.</li>
           </ul>
         </div>
+        <h3 class="mt-10 text-lg font-semibold text-neutral-900 dark:text-white mb-3">
+          Read one chart
+        </h3>
+        <p class="mb-4 text-neutral-600 dark:text-neutral-400">
+          The next step is one read, still as PROFILE,MD over CIA.
+          Take a DFN from the list above and ask <code>ORWPT ID INFO</code> for that patient.
+          The reply is one row, <code>PID^DOB^SEX^VET^SC%^WARD^RM-BED^NAME</code>.
+          This writes nothing.
+        </p>
+        <pre class="mt-2 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code># chart.rb
+require "rpms_rpc/cia_client"
+
+host = ENV.fetch("RPMS_HOST", "127.0.0.1")
+port = Integer(ENV.fetch("RPMS_PORT", "9100"))
+dfn = ENV.fetch("RPMS_DFN")
+client = RpmsRpc::CiaClient.new(host: host, port: port)
+puts "endpoint: CIA #{host}:#{port} as PROFILE,MD"
+begin
+  client.connect
+  client.authenticate(ENV.fetch("RPMS_ACCESS_CODE"), ENV.fetch("RPMS_VERIFY_CODE"))
+  row = client.call_rpc("ORWPT ID INFO", dfn).first.to_s
+  fields = row.split("^")
+  if fields.length &lt; 8 || fields[7].to_s.empty?
+    warn "chart: ORWPT ID INFO returned no name for DFN #{dfn}"
+    exit 1
+  end
+  puts "#{fields[7]}  sex #{fields[2]}  dob #{fields[1]}"
+  puts "EXPLICIT SUCCESS: chart summary for DFN #{dfn} as PROFILE,MD over CIA at #{host}:#{port}, via ORWPT ID INFO"
+rescue StandardError =&gt; e
+  warn "chart failed: #{e.class}: #{e.message}"
+  exit 1
+ensure
+  client&amp;.disconnect
+end</code></pre>
+        <pre class="mt-4 overflow-x-auto rounded-md bg-neutral-800 p-4 text-sm text-neutral-100"><code>RPMS_DFN=990051 RPMS_ACCESS_CODE=PMD123 RPMS_VERIFY_CODE='PMD123!!' bundle exec ruby chart.rb</code></pre>
         <p class="mt-4 text-neutral-600 dark:text-neutral-400">
           From here, the same client reads and writes through the RPCs RPMS registers.
           Each release lists them in its <code>rpcs.json</code>.
@@ -518,7 +837,8 @@ RPMS_ACCESS_CODE=PMD123 RPMS_VERIFY_CODE='PMD123!!' bundle exec ruby hello.rb
             href="https://github.com/lakeraven/lakeraven-ehr"
             class="font-semibold underline"
           >lakeraven-ehr</a>
-          is a web tier built on the same client, and a working example of a larger application.
+          is a separate web application on the same client, and one example of a larger program.
+          It is not part of this image.
         </p>
       </section>
 
