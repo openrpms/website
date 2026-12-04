@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04 # ruby 3.4.8 (Gemfile) is not built for ubuntu-26.04, which ubuntu-latest became
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -31,16 +31,12 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4.8"
+          ruby-version: "4.0.10" # keep in step with the Gemfile
           bundler-cache: true
 
-      - name: Install dependencies
-        run: |
-          npm install
-          gem install bundler
-          gem install jekyll
-          bundle config path vendor/bundle
-          bundle install --jobs 4 --retry 3
+      # Gems come from Gemfile.lock through bundler-cache above.
+      - name: Install npm packages
+        run: npm ci
 
       - name: Build CSS
         run: npm run build:css
@@ -62,7 +58,7 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: ubuntu-24.04 # ruby 3.4.8 (Gemfile) is not built for ubuntu-26.04, which ubuntu-latest became
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
