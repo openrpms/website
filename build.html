@@ -82,14 +82,38 @@ description: "How a current RPMS release is assembled from the public IHS files,
         </div>
         <div class="mt-6 space-y-4 text-neutral-700 dark:text-neutral-300">
           <p>
-            The recipe we use is ordinary, and it is written down.
-            Every input file is checksummed before it is opened.
-            A hand-written note says which certified version we are aiming at.
-            That note and the patch set become an exact list.
-            The build installs that list and no other.
-            The old site's leftover state is stripped out as its own step.
-            A release is published when the checks pass, with the checksums beside it.
+            The recipe we use is ordinary, and it is written down:
           </p>
+          <ol class="space-y-3 list-decimal pl-6">
+            <li>
+              <strong class="text-neutral-900 dark:text-white">Gather the inputs.</strong>
+              The 2021 database, the patch windows IHS has released since, and the patches it certified in between.
+              Each file is pinned by its checksum, and a file that does not match is refused.
+            </li>
+            <li>
+              <strong class="text-neutral-900 dark:text-white">Resolve the patch list.</strong>
+              A hand-written note names the certified version we are aiming at.
+              That note and the patch set become an exact, ordered list, and the build installs that list and no other.
+            </li>
+            <li>
+              <strong class="text-neutral-900 dark:text-white">Build on IRIS.</strong>
+              The 2021 database is converted and every patch on the list is installed through KIDS, the way an RPMS site installs them.
+              The old site's leftover state is stripped out as its own step.
+            </li>
+            <li>
+              <strong class="text-neutral-900 dark:text-white">Export it for YottaDB.</strong>
+              The finished IRIS database is exported once, as data.
+              Our own code is layered on it when the image is built: the changes YottaDB needs, the recorded repairs, and the demo data.
+            </li>
+            <li>
+              <strong class="text-neutral-900 dark:text-white">Check it.</strong>
+              The image's tests run inside it, then it is stood up as a clinic would and signed on as each kind of user.
+            </li>
+            <li>
+              <strong class="text-neutral-900 dark:text-white">Publish it.</strong>
+              A release is published only when the checks pass, with the checksums, the list of every request the server answers, and a page of what changed.
+            </li>
+          </ol>
           <p>
             We install IHS's patches as published.
             When something in the public files is wrong, we look for a later IHS or VA patch that already fixes it.
@@ -342,6 +366,85 @@ description: "How a current RPMS release is assembled from the public IHS files,
           </div>
 
         </div>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-neutral-900 dark:text-white mb-4">
+          Run the build yourself
+        </h2>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="rounded-lg border border-neutral-200 dark:border-neutral-800 p-5">
+            <h3 class="font-semibold text-neutral-900 dark:text-white mb-2">
+              The YottaDB image: open source
+            </h3>
+            <p class="text-sm text-neutral-600 dark:text-neutral-400">
+              From a checkout of openrpms, once that repository opens, <code>make genesis</code>, <code>make image</code> and <code>make test-image</code> build and test the image from the published export.
+              No license and no cloud account: Docker on one machine, the same build our continuous integration runs.
+            </p>
+          </div>
+          <div class="rounded-lg border border-neutral-200 dark:border-neutral-800 p-5">
+            <h3 class="font-semibold text-neutral-900 dark:text-white mb-2">
+              The IRIS step: open inputs, one closed tool
+            </h3>
+            <p class="text-sm text-neutral-600 dark:text-neutral-400">
+              Every patch file is public, from IHS and the WorldVistA mirror.
+              The build runs on one pinned version of InterSystems IRIS for Health.
+              It needs no license key to build, but InterSystems no longer offers that version and we cannot redistribute it, so for now the maintainers run this step.
+            </p>
+          </div>
+        </div>
+        <ul class="mt-6 space-y-3 text-neutral-700 dark:text-neutral-300 list-disc pl-6">
+          <li>
+            <strong class="text-neutral-900 dark:text-white">The open path for the IRIS step</strong> is IRIS for Health Community Edition, free and with no key.
+            It holds about 10 GB, so the build leaves out BMW, the database layer the front desk reads, and the 19 patches that depend on it.
+            What remains serves 5,574 of the full build's 5,602 requests.
+            A build on Community is in progress.
+            Its IRIS step now passes without a key.
+            The YottaDB image made from it passes 123 of its 134 tests.
+            The gap is the audit package, BUSA: its IHS install check asks for BMW, though BUSA uses none, and a fix is being built.
+          </li>
+          <li>
+            <strong class="text-neutral-900 dark:text-white">What you need:</strong>
+            Docker with at least 16 GB of memory for the IRIS step, disk for one patch window and the database at a time, and Ruby, Perl and jq.
+          </li>
+          <li>
+            <strong class="text-neutral-900 dark:text-white">What stays out of the open files:</strong>
+            the pinned IRIS engine, IRIS databases (a site builds its own, under its own license), the AMA's CPT codes, and the chart's commercial libraries above.
+            Everything else the build reads is kept in one mirror, each file checked against its pin on every read, so a file IHS later removes can still be built from.
+          </li>
+          <li>
+            <strong class="text-neutral-900 dark:text-white">Running a release:</strong>
+            the image runs on one Linux host with Docker, brokers and TaskMan included (<a
+              href="{{ "/install" | relative_url }}"
+              class="underline hover:text-neutral-900 dark:hover:text-white"
+            >Install</a>).
+            A site's own settings go in through FileMan and KIDS after it is running, and a newer release is stood up beside the old one and checked, not patched in place.
+          </li>
+          <li>
+            The full runbook is <code>docs/BUILDING.md</code> in the openrpms repository.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="text-2xl font-bold text-neutral-900 dark:text-white mb-4">
+          Keeping up with IHS
+        </h2>
+        <ul class="space-y-3 text-neutral-700 dark:text-neutral-300 list-disc pl-6">
+          <li>
+            IHS certifies patches all year and releases them publicly in windows about every six months.
+            A monthly check notices a new window, and lists any patch certified since the last one.
+          </li>
+          <li>
+            A new window is taken whole: record it, aim the release at it, pin anything it requires that nothing provides, build, check, export, and release.
+            A single patch is taken early only when it fixes something we track.
+            The steps, with a prompt to hand a coding agent, are <code>docs/UPDATING-FROM-IHS.md</code>.
+          </li>
+          <li>
+            A clinic already running RPMS does not need a new image to take a patch.
+            It installs the same IHS patch through KIDS, as every RPMS site does.
+          </li>
+        </ul>
       </section>
 
       <section>
