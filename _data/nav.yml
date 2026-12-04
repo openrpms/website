@@ -11,7 +11,7 @@ main:
     match: [/users, /workflows, /clinical-workflows, /administrative-workflows]
   - label: RPMS
     url: /rpms
-    match: [/rpms, /build, /install, /rpcs, /architecture, /domain-model, /security, /packages, /implementation-notes]
+    match: [/rpms, /build, /install, /rpcs, /architecture, /domain-model, /security, /packages]
   - label: Applications
     url: /applications
     match: [/applications]
@@ -26,8 +26,6 @@ footer:
     url: /glossary
   - label: Packages
     url: /packages
-  - label: Implementation Notes
-    url: /implementation-notes
   - label: EHR Site Checklist
     url: /ehr-site-tracking
   - label: EHR Site Survey
@@ -82,9 +80,6 @@ layers:
       - label: Packages
         url: /packages
         blurb: Every package, by area.
-      - label: Implementation notes
-        url: /implementation-notes
-        blurb: What standing a system up actually took.
   applications:
     title: "Applications: the interfaces and views"
     pages:
