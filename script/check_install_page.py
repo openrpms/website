@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Extract the install page's commands and run them against stubs.
 
-The page is the source. A shell block that can download must refuse a 404,
+The page is the source. Release images are not public yet, so the page must
+say so, and must not call the image public or send a visitor to the demo.
+A shell block that can download must refuse a 404,
 an empty list, and a body that is not a release list, and it must not
 decompress. The Ruby blocks must exit nonzero when the broker refuses,
 and they must disconnect on the way out.
@@ -36,7 +38,14 @@ def blocks() -> list[str]:
     if FORBIDDEN.search(text):
         fail("install.html names a client or a facility")
     if "coming soon" in text.lower() or "unauthorized" in text.lower():
-        fail("install.html still says the public image is withheld")
+        fail("install.html promises or explains a withheld image; say plainly it is not public yet")
+    # Release images are not public yet: the page says so, and claims no public pull or live demo.
+    for notice in ("Release images are not public yet.", "The YottaDB image is not public yet."):
+        if notice not in text:
+            fail(f"install.html is missing the notice {notice!r}")
+    for claim in ("The public image is", "No account or login is needed", "demo.openrpms.org", "Try the demo"):
+        if claim in text:
+            fail(f"install.html still says {claim!r}")
     found = [html.unescape(chunk).strip() for chunk in CODE_RE.findall(text)]
     if not found:
         fail("no code blocks on the install page")

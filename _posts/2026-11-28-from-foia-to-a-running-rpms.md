@@ -132,8 +132,8 @@ Start at the [install page]({{ "/install" | relative_url }}).
 Its quick start runs the YottaDB demo image with one command and takes you to the RPMS sign-on, and its [hello world]({{ "/install#hello-world" | relative_url }}) makes a first call to RPMS from code.
 The same page covers the IRIS path, for a site with its own license, and how a site already running RPMS takes changes by KIDS.
 
-To be plain about today: the build's repository is not public yet, so the release artifacts need permission to download.
+To be plain about today: the build's repository and its release artifacts are not public yet.
 Public distribution is planned.
-Until then, you can look around without installing anything on the [demo]({{ "/demo" | relative_url }}), and read what a release contains, and what the public files leave out, on [How a release is built]({{ "/build" | relative_url }}).
+Until then, you can read what a release contains, and what the public files leave out, on [How a release is built]({{ "/build" | relative_url }}).
 
-To ask about access, or to tell us what you would like to build, [start a conversation](https://github.com/openrpms/website/issues/new).
+To tell us what you would like to build, [start a conversation](https://github.com/openrpms/website/issues/new).

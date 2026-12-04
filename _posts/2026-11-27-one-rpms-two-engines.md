@@ -129,9 +129,9 @@ The approach, decided in November and not built yet, is one mechanical rule: `TR
 ## See it yourself
 
 The [install page]({{ "/install" | relative_url }}) has the quick start: one `docker run` brings up RPMS on YottaDB with the demo clinic, TaskMan and the terminal.
-The public image is coming soon, and the command is on the page now.
+Release images are not public yet, and the command is on the page for when they are.
 The page also describes the IRIS path, which runs the same release with your own license, and lists what each engine includes.
-For the short version, see [two engines, one FOIA]({{ "/architecture" | relative_url }}#two-engines); to look around without installing anything, [try the demo]({{ "/demo" | relative_url }}).
+For the short version, see [two engines, one FOIA]({{ "/architecture" | relative_url }}#two-engines).
 
 If you write M, the advice is short: write standard M, and you will rarely meet the conversion.
 If you find a line that behaves differently on the two engines, we would like to hear about it, and the install page says [where to raise it]({{ "/install" | relative_url }}#help).

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "Install RPMS"
-description: "A server image with brokers and a terminal. Run the public YottaDB image, or the IRIS and KIDS paths when their repository opens. Each command says which build you got, and stops when it has not worked."
+description: "How to run an RPMS release: a YottaDB image, IRIS databases with your own license, or KIDS patches. Release images are not public yet; the commands work once they are."
 ---
 
 <div class="bg-white dark:bg-neutral-950">
@@ -22,6 +22,10 @@ description: "A server image with brokers and a terminal. Run the public YottaDB
         Each release of RPMS is built from the public IHS files, checked, and published with its evidence.
         There are three ways in, depending on where you start.
         Each path says what you get, what you need, the commands to run, and how you know it worked.
+      </p>
+      <p class="mt-6 rounded-md border border-neutral-300 p-4 text-neutral-700 dark:border-neutral-700 dark:text-neutral-300">
+        Release images are not public yet.
+        This page shows how each path works, and its commands run once the releases are published.
       </p>
     </div>
 
@@ -75,11 +79,6 @@ description: "A server image with brokers and a terminal. Run the public YottaDB
             href="#hello-world"
             class="font-semibold underline"
           >first call from code</a>.
-          Want to see it without installing anything?
-          <a
-            href="{{ "/demo" | relative_url }}"
-            class="font-semibold underline"
-          >Try the demo</a>.
         </p>
       </section>
 
@@ -325,10 +324,13 @@ description: "A server image with brokers and a terminal. Run the public YottaDB
             </dd>
           </div>
         </dl>
+        <p class="mb-4 rounded-md border border-neutral-300 p-4 text-neutral-700 dark:border-neutral-700 dark:text-neutral-300">
+          The YottaDB image is not public yet.
+          The commands below work once it is published.
+        </p>
         <p class="mb-4 text-neutral-600 dark:text-neutral-400">
-          The public image is <code>ghcr.io/lakeraven/openrpms</code>.
+          The image is <code>ghcr.io/lakeraven/openrpms</code>.
           <code>latest</code> is the demo profile: synthetic patients, staff personas, and the operator pair in the list above.
-          No account or login is needed to pull it.
           Set any password you like for the terminal's SSH account.
         </p>
         <p class="mb-4 text-neutral-600 dark:text-neutral-400">
@@ -527,7 +529,6 @@ end</code></pre>
         <p class="mb-4 rounded-md border border-neutral-300 p-4 text-neutral-700 dark:border-neutral-700 dark:text-neutral-300">
           The IRIS path opens when the openrpms repository does.
           Its databases are release downloads and its standup script lives in that repository, so the commands below work from that day on.
-          Until then, path 1 runs the same RPMS on YottaDB.
         </p>
         <dl class="mb-6 space-y-3 text-neutral-600 dark:text-neutral-400">
           <div>
@@ -724,7 +725,7 @@ ls *-LKR-1.0-*.kids | sort -t- -k8 -n</code></pre>
           </ul>
         </div>
         <p class="mt-4 text-neutral-600 dark:text-neutral-400">
-          Each patch is packed and checked by its release's gate, which installs it by KIDS into an older release of the published image.
+          Each patch is packed and checked by its release's gate, which installs it by KIDS into an older release of the image.
           It has not yet been proven on a YottaDB RPMS other than the one these releases build, so we would like to hear how it goes on yours.
         </p>
       </section>
@@ -863,12 +864,12 @@ end</code></pre>
             The brokers, which those clients and other programs such as rpms-rpc connect to, as the hello world shows.
           </li>
           <li>
-            The
+            A web application on the brokers, such as the
             <a
               href="{{ "/demo" | relative_url }}"
               class="font-semibold underline"
             >web demo</a>,
-            a running instance you sign in to from a browser.
+            which is offline for now.
           </li>
         </ul>
       </section>
