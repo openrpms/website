@@ -39,7 +39,7 @@
         </svg>
       </button>
     </div>
-    <div class="hidden lg:flex lg:gap-x-8">
+    <div class="hidden lg:flex lg:items-center lg:gap-x-8">
       {% for item in site.data.nav.main %}
       {% include nav-current.html item=item %}
       <a
@@ -50,22 +50,23 @@
         {{ item.label }}
       </a>
       {% endfor %}
-    </div>
-    <div class="hidden lg:flex lg:flex-1 lg:justify-end">
-      {% if site.github_url %}
+      <span
+        class="h-4 w-px bg-neutral-200 dark:bg-neutral-700"
+        aria-hidden="true"
+      ></span>
+      {% for item in site.data.nav.actions %}
+      {% include nav-current.html item=item %}
       <a
-        href="{{ site.github_url }}"
-        class="inline-flex items-center text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white"
-        target="_blank"
-        rel="noopener noreferrer"
+        href="{% if item.external %}{{ item.url }}{% else %}{{ item.url | relative_url }}{% endif %}"
+        class="text-sm/6 font-semibold text-neutral-900 dark:text-neutral-100 {% if nav_current %}underline underline-offset-8 decoration-2{% endif %}"
+        {% if nav_current %}aria-current="page"{% endif %}
+        {% if item.external %}target="_blank" rel="noopener noreferrer"{% endif %}
       >
-        <span class="sr-only">
-          OpenRPMS on GitHub
-        </span>
-        {% include icons/github.html class="size-6" %}
+        {{ item.label }}
       </a>
-      {% endif %}
+      {% endfor %}
     </div>
+    <div class="hidden lg:flex lg:flex-1 lg:justify-end"></div>
   </nav>
 
   <!-- Mobile menu -->
@@ -123,6 +124,17 @@
               {{ item.label }}
             </a>
             {% endfor %}
+            {% for item in site.data.nav.actions %}
+            {% include nav-current.html item=item %}
+            <a
+              href="{% if item.external %}{{ item.url }}{% else %}{{ item.url | relative_url }}{% endif %}"
+              class="-mx-3 block rounded-lg px-3 py-2 text-base/7 font-semibold text-neutral-900 hover:bg-neutral-50 dark:text-neutral-100 dark:hover:bg-neutral-800 {% if nav_current %}bg-neutral-100 dark:bg-neutral-800{% endif %}"
+              {% if nav_current %}aria-current="page"{% endif %}
+              {% if item.external %}target="_blank" rel="noopener noreferrer"{% endif %}
+            >
+              {{ item.label }}
+            </a>
+            {% endfor %}
           </div>
           <div class="space-y-1 py-6">
             {% for item in site.data.nav.footer %}
@@ -134,17 +146,6 @@
               {{ item.label }}
             </a>
             {% endfor %}
-            {% if site.github_url %}
-            <a
-              href="{{ site.github_url }}"
-              class="-mx-3 flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm text-neutral-600 hover:bg-neutral-50 dark:text-neutral-400 dark:hover:bg-neutral-800"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {% include icons/github.html class="size-4" %}
-              GitHub
-            </a>
-            {% endif %}
           </div>
         </div>
       </div>
