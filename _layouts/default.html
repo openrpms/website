@@ -79,6 +79,22 @@
       property="og:url"
       content="{{ page.url | absolute_url }}"
     >
+    {% assign is_post = false %}
+    {% if page.layout == "post" and page.date %}
+      {% assign is_post = true %}
+    {% endif %}
+    {% if is_post %}
+    <meta
+      property="article:published_time"
+      content="{{ page.date | date_to_xmlschema }}"
+    >
+    {% if page.last_modified_at %}
+    <meta
+      property="article:modified_time"
+      content="{{ page.last_modified_at | date_to_xmlschema }}"
+    >
+    {% endif %}
+    {% endif %}
     {% assign social_image = page.image | default: "/assets/img/social-preview.png" %}
     {% assign social_image_alt = page.image_alt | default: "OpenRPMS. RPMS, built in the open." %}
     <meta
@@ -141,7 +157,8 @@
           "@type": "Organization",
           "@id": {{ site.url | append: "/#organization" | jsonify }},
           "name": {{ site.author.name | jsonify }},
-          "url": {{ site.author.url | jsonify }}
+          "url": {{ site.author.url | jsonify }},
+          "logo": {{ "/assets/img/apple-touch-icon.png" | absolute_url | jsonify }}
         },
         {
           "@type": "WebPage",
@@ -151,7 +168,20 @@
           "description": {{ page_description | jsonify }},
           "isPartOf": { "@id": {{ site.url | append: "/#website" | jsonify }} },
           "inLanguage": "en-US"
-        }{% if site.github_url %},
+        }{% if is_post %},
+        {
+          "@type": "BlogPosting",
+          "@id": {{ page.url | absolute_url | append: "#article" | jsonify }},
+          "mainEntityOfPage": { "@id": {{ page.url | absolute_url | append: "#webpage" | jsonify }} },
+          "headline": {{ page.title | jsonify }},
+          "description": {{ page_description | jsonify }},
+          "image": {{ social_image | absolute_url | jsonify }},
+          "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+          "dateModified": {{ page.last_modified_at | default: page.date | date_to_xmlschema | jsonify }},
+          "author": { "@id": {{ site.url | append: "/#organization" | jsonify }} },
+          "publisher": { "@id": {{ site.url | append: "/#organization" | jsonify }} },
+          "inLanguage": "en-US"
+        }{% endif %}{% if site.github_url %},
         {
           "@type": "SoftwareSourceCode",
           "name": {{ site.title | append: " website" | jsonify }},
