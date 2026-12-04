@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "Packages"
-description: "Every RPMS package, organized by domain: clinical, administrative, and infrastructure."
+description: "Every RPMS package in one list, filtered by area: clinical, administrative, or infrastructure, with its version and whether its distribution is restricted."
 ---
 
 <div class="bg-white dark:bg-neutral-950">
@@ -38,100 +38,225 @@ description: "Every RPMS package, organized by domain: clinical, administrative,
       </p>
     </div>
 
-    <!-- Clinical -->
-    <section class="mb-16">
-      <h2 class="text-2xl font-bold text-neutral-900 dark:text-white border-b border-neutral-200 dark:border-neutral-800 pb-3 mb-6">
-        Clinical Applications
+    {% assign all_pkgs = site.data.packages %}
+    {% assign clinical_count = all_pkgs | where: "kind", "clinical" | size %}
+    {% assign admin_count = all_pkgs | where: "kind", "administrative" | size %}
+    {% assign infra_count = all_pkgs | where: "kind", "infrastructure" | size %}
+    {% assign total_count = clinical_count | plus: admin_count | plus: infra_count %}
+
+    <section
+      id="catalog"
+      class="mb-16"
+    >
+      <h2 class="sr-only">
+        Every package
       </h2>
-      <p class="mb-6 text-neutral-600 dark:text-neutral-400">
-        Collect all patient-related information gathered during patient encounters into a comprehensive, centralized data file.
-        Support healthcare planning, delivery, management, and research.
-      </p>
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {% assign clinical_pkgs = site.data.packages | where: "kind", "clinical" | sort: "namespace" %}
-        {% for pkg in clinical_pkgs %}
-          <a
-            href="{{ "/packages/" | append: pkg.namespace | downcase | relative_url }}"
-            class="rounded-lg border border-neutral-200 dark:border-neutral-800 p-4 flex items-start gap-3 hover:border-neutral-400 dark:hover:border-neutral-600 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors group"
+
+      <div
+        id="package-filters"
+        class="mb-6 hidden flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div
+          class="flex min-w-0 flex-wrap gap-2"
+          role="group"
+          aria-label="Filter by area"
+        >
+          <button
+            type="button"
+            data-area=""
+            aria-pressed="true"
+            class="pkg-area rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-inset ring-neutral-300 dark:ring-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white aria-pressed:ring-neutral-900 dark:aria-pressed:bg-white dark:aria-pressed:text-neutral-900 dark:aria-pressed:ring-white"
           >
-            <code class="shrink-0 text-xs font-mono font-bold text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-1 rounded mt-0.5">{{ pkg.namespace }}</code>
-            <div class="min-w-0">
-              <span class="text-sm text-neutral-800 dark:text-neutral-200 group-hover:text-neutral-900 dark:group-hover:text-white">{{ pkg.name }}</span>
-              {% if pkg.restricted %}
-              <span class="block text-xs text-red-600 dark:text-red-400 mt-0.5">restricted</span>
-              {% elsif pkg.deprecated %}
-              <span class="block text-xs text-neutral-400 dark:text-neutral-600 mt-0.5">deprecated</span>
-              {% elsif pkg.version %}
-              <span class="block text-xs text-neutral-400 dark:text-neutral-500 mt-0.5">v{{ pkg.version }}</span>
-              {% endif %}
-            </div>
-          </a>
-        {% endfor %}
+            All <span class="opacity-60">{{ total_count }}</span>
+          </button>
+          <button
+            type="button"
+            data-area="clinical"
+            aria-pressed="false"
+            class="pkg-area rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-inset ring-neutral-300 dark:ring-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white aria-pressed:ring-neutral-900 dark:aria-pressed:bg-white dark:aria-pressed:text-neutral-900 dark:aria-pressed:ring-white"
+          >
+            Clinical <span class="opacity-60">{{ clinical_count }}</span>
+          </button>
+          <button
+            type="button"
+            data-area="administrative"
+            aria-pressed="false"
+            class="pkg-area rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-inset ring-neutral-300 dark:ring-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white aria-pressed:ring-neutral-900 dark:aria-pressed:bg-white dark:aria-pressed:text-neutral-900 dark:aria-pressed:ring-white"
+          >
+            Administrative <span class="opacity-60">{{ admin_count }}</span>
+          </button>
+          <button
+            type="button"
+            data-area="infrastructure"
+            aria-pressed="false"
+            class="pkg-area rounded-full px-3 py-1.5 text-sm font-medium ring-1 ring-inset ring-neutral-300 dark:ring-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900 aria-pressed:bg-neutral-900 aria-pressed:text-white aria-pressed:ring-neutral-900 dark:aria-pressed:bg-white dark:aria-pressed:text-neutral-900 dark:aria-pressed:ring-white"
+          >
+            Infrastructure <span class="opacity-60">{{ infra_count }}</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-3">
+          <label
+            for="package-search"
+            class="sr-only"
+          >Search packages</label>
+          <input
+            id="package-search"
+            type="search"
+            placeholder="Search by name, namespace or purpose"
+            autocomplete="off"
+            class="w-full sm:w-72 rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-3 py-1.5 text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-400"
+          >
+        </div>
       </div>
+
+      <p
+        id="package-area-note"
+        class="mb-4 hidden text-sm text-neutral-600 dark:text-neutral-400"
+      ></p>
+
+      <div class="overflow-x-auto rounded-lg border border-neutral-200 dark:border-neutral-800">
+        <table class="min-w-full text-left text-sm">
+          <thead class="bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-white">
+            <tr>
+              <th
+                scope="col"
+                class="py-3 pl-4 pr-3 font-semibold"
+              >Namespace</th>
+              <th
+                scope="col"
+                class="py-3 px-3 font-semibold"
+              >Package</th>
+              <th
+                scope="col"
+                class="hidden py-3 px-3 font-semibold sm:table-cell"
+              >Area</th>
+              <th
+                scope="col"
+                class="hidden py-3 px-3 font-semibold md:table-cell"
+              >Version</th>
+              <th
+                scope="col"
+                class="py-3 pl-3 pr-4 font-semibold"
+              >Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+            {% for entry in all_pkgs %}
+            {% assign pkg = entry[1] %}
+            {% assign pkg_url = "/packages/" | append: pkg.namespace | downcase | relative_url %}
+            <tr
+              class="pkg-row align-top hover:bg-neutral-50 dark:hover:bg-neutral-900"
+              data-area="{{ pkg.kind }}"
+              data-search="{{ pkg.namespace | append: ' ' | append: pkg.name | append: ' ' | append: pkg.description | downcase | escape }}"
+            >
+              <td class="py-3 pl-4 pr-3">
+                <code class="text-xs font-mono font-bold text-neutral-600 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-800 px-2 py-1 rounded">{{ pkg.namespace }}</code>
+              </td>
+              <td class="py-3 px-3">
+                <a
+                  href="{{ pkg_url }}"
+                  class="font-medium text-neutral-900 dark:text-white hover:underline"
+                >{{ pkg.name }}</a>
+                <p class="mt-1 max-w-xl text-neutral-600 dark:text-neutral-400">{{ pkg.description }}</p>
+              </td>
+              <td class="hidden py-3 px-3 sm:table-cell">
+                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium {% if pkg.kind == 'clinical' %}bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 ring-1 ring-inset ring-blue-600/20 dark:ring-blue-400/20{% elsif pkg.kind == 'administrative' %}bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 ring-1 ring-inset ring-amber-600/20 dark:ring-amber-400/20{% else %}bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 ring-1 ring-inset ring-neutral-500/20{% endif %}">{{ pkg.kind }}</span>
+              </td>
+              <td class="hidden py-3 px-3 whitespace-nowrap text-neutral-600 dark:text-neutral-400 md:table-cell">
+                {% if pkg.version %}{{ pkg.version }}{% else %}&mdash;{% endif %}
+              </td>
+              <td class="py-3 pl-3 pr-4 whitespace-nowrap">
+                {% if pkg.restricted %}
+                <span
+                  class="text-xs font-medium text-red-700 dark:text-red-400"
+                  title="{{ pkg.restricted_note | escape }}"
+                >Restricted</span>
+                {% elsif pkg.deprecated %}
+                <span
+                  class="text-xs font-medium text-neutral-500 dark:text-neutral-500"
+                  title="{{ pkg.deprecated_note | escape }}"
+                >Deprecated</span>
+                {% else %}
+                <span class="text-xs text-neutral-500 dark:text-neutral-400">Current</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <p
+        id="package-empty"
+        class="mt-4 hidden text-sm text-neutral-600 dark:text-neutral-400"
+      >
+        No package matches.
+        Try another word, or choose All.
+      </p>
+      <p
+        id="package-count"
+        class="mt-4 text-sm text-neutral-500 dark:text-neutral-500"
+        aria-live="polite"
+      >
+        {{ total_count }} packages.
+      </p>
+      <p class="mt-2 text-sm text-neutral-500 dark:text-neutral-500">
+        Restricted packages need an agreement or license from IHS or a third party before a site can install them; hover a status for the reason.
+      </p>
     </section>
 
-    <!-- Administrative -->
-    <section class="mb-16">
-      <h2 class="text-2xl font-bold text-neutral-900 dark:text-white border-b border-neutral-200 dark:border-neutral-800 pb-3 mb-6">
-        Administrative Applications
-      </h2>
-      <p class="mb-6 text-neutral-600 dark:text-neutral-400">
-        Support the business of providing healthcare — patient registration, scheduling, billing, credentialing, accounts receivable, and compliance reporting.
-      </p>
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {% assign admin_pkgs = site.data.packages | where: "kind", "administrative" | sort: "namespace" %}
-        {% for pkg in admin_pkgs %}
-          <a
-            href="{{ "/packages/" | append: pkg.namespace | downcase | relative_url }}"
-            class="rounded-lg border border-neutral-200 dark:border-neutral-800 p-4 flex items-start gap-3 hover:border-neutral-400 dark:hover:border-neutral-600 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors group"
-          >
-            <code class="shrink-0 text-xs font-mono font-bold text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-1 rounded mt-0.5">{{ pkg.namespace }}</code>
-            <div class="min-w-0">
-              <span class="text-sm text-neutral-800 dark:text-neutral-200 group-hover:text-neutral-900 dark:group-hover:text-white">{{ pkg.name }}</span>
-              {% if pkg.restricted %}
-              <span class="block text-xs text-red-600 dark:text-red-400 mt-0.5">restricted</span>
-              {% elsif pkg.deprecated %}
-              <span class="block text-xs text-neutral-400 dark:text-neutral-600 mt-0.5">deprecated</span>
-              {% elsif pkg.version %}
-              <span class="block text-xs text-neutral-400 dark:text-neutral-500 mt-0.5">v{{ pkg.version }}</span>
-              {% endif %}
-            </div>
-          </a>
-        {% endfor %}
-      </div>
-    </section>
+    <script>
+      (function () {
+        var notes = {
+          "": "",
+          clinical: "Clinical applications collect what is gathered during patient encounters into one central record, for care, planning and research.",
+          administrative: "Administrative applications support the business of care: registration, scheduling, billing, credentialing, accounts receivable and compliance reporting.",
+          infrastructure: "Infrastructure applications give RPMS its management, development and communication tools, the foundation every other package depends on."
+        };
+        var rows = Array.prototype.slice.call(document.querySelectorAll(".pkg-row"));
+        var buttons = Array.prototype.slice.call(document.querySelectorAll(".pkg-area"));
+        var search = document.getElementById("package-search");
+        var note = document.getElementById("package-area-note");
+        var empty = document.getElementById("package-empty");
+        var count = document.getElementById("package-count");
+        var params = new URLSearchParams(window.location.search);
+        var area = notes.hasOwnProperty(params.get("area")) ? params.get("area") : "";
+        search.value = params.get("q") || "";
+        document.getElementById("package-filters").classList.remove("hidden");
+        document.getElementById("package-filters").classList.add("flex");
 
-    <!-- Infrastructure -->
-    <section class="mb-16">
-      <h2 class="text-2xl font-bold text-neutral-900 dark:text-white border-b border-neutral-200 dark:border-neutral-800 pb-3 mb-6">
-        Infrastructure Applications
-      </h2>
-      <p class="mb-6 text-neutral-600 dark:text-neutral-400">
-        Provide the RPMS environment with management, development, and communication tools.
-        These are the foundation every other application depends on.
-      </p>
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {% assign infra_pkgs = site.data.packages | where: "kind", "infrastructure" | sort: "namespace" %}
-        {% for pkg in infra_pkgs %}
-          <a
-            href="{{ "/packages/" | append: pkg.namespace | downcase | relative_url }}"
-            class="rounded-lg border border-neutral-200 dark:border-neutral-800 p-4 flex items-start gap-3 hover:border-neutral-400 dark:hover:border-neutral-600 hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-colors group"
-          >
-            <code class="shrink-0 text-xs font-mono font-bold text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-800 px-2 py-1 rounded mt-0.5">{{ pkg.namespace }}</code>
-            <div class="min-w-0">
-              <span class="text-sm text-neutral-800 dark:text-neutral-200 group-hover:text-neutral-900 dark:group-hover:text-white">{{ pkg.name }}</span>
-              {% if pkg.restricted %}
-              <span class="block text-xs text-red-600 dark:text-red-400 mt-0.5">restricted</span>
-              {% elsif pkg.deprecated %}
-              <span class="block text-xs text-neutral-400 dark:text-neutral-600 mt-0.5">deprecated</span>
-              {% elsif pkg.version %}
-              <span class="block text-xs text-neutral-400 dark:text-neutral-500 mt-0.5">v{{ pkg.version }}</span>
-              {% endif %}
-            </div>
-          </a>
-        {% endfor %}
-      </div>
-    </section>
+        function apply() {
+          var q = search.value.trim().toLowerCase();
+          var shown = 0;
+          rows.forEach(function (row) {
+            var match = (!area || row.dataset.area === area) && (!q || row.dataset.search.indexOf(q) !== -1);
+            row.hidden = !match;
+            if (match) shown += 1;
+          });
+          buttons.forEach(function (b) {
+            b.setAttribute("aria-pressed", b.dataset.area === area ? "true" : "false");
+          });
+          note.textContent = notes[area];
+          note.classList.toggle("hidden", !area);
+          empty.classList.toggle("hidden", shown > 0);
+          count.textContent = "Showing " + shown + " of " + rows.length + " packages.";
+          var next = new URLSearchParams();
+          if (area) next.set("area", area);
+          if (q) next.set("q", q);
+          var query = next.toString();
+          history.replaceState(null, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+        }
+
+        buttons.forEach(function (b) {
+          b.addEventListener("click", function () {
+            area = b.dataset.area;
+            apply();
+          });
+        });
+        search.addEventListener("input", apply);
+        apply();
+      })();
+    </script>
 
     <!-- Pattern callout -->
     <section class="rounded-lg bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-8">
