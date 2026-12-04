@@ -4,6 +4,7 @@
 #   3. Applications: the interfaces and views people work in, built on those RPCs.
 # The bar is the three layers. The actions beat (Try it, Install it, Contribute) is hidden while work is paused;
 # uncomment `actions` below to bring it back, and the bar draws a divider and the links again.
+# The footer's GitHub link (site.github_url) covers Contribute meanwhile.
 # `match` lists URL prefixes that count as being in that section (for the current-page marker).
 
 main:
@@ -43,9 +44,6 @@ footer:
     url: /blog
   - label: Licensing
     url: /licensing
-  - label: Contribute
-    url: https://github.com/openrpms
-    external: true
   - label: IHS RPMS
     url: https://www.ihs.gov/rpms/
     external: true
