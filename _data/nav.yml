@@ -2,7 +2,8 @@
 #   1. Users: the people who work in it, and what they need (informed by rpms-ux).
 #   2. RPMS: the data and core logic, built from the FOIA files, and the RPCs it answers. The core of OpenRPMS.
 #   3. Applications: the interfaces and views people work in, built on those RPCs.
-# The bar is two beats: the three layers, then Try it, Install it, Contribute.
+# The bar is the three layers. The actions beat (Try it, Install it, Contribute) is hidden while work is paused;
+# uncomment `actions` below to bring it back, and the bar draws a divider and the links again.
 # `match` lists URL prefixes that count as being in that section (for the current-page marker).
 
 main:
@@ -11,21 +12,21 @@ main:
     match: [/users, /workflows, /clinical-workflows, /administrative-workflows]
   - label: RPMS
     url: /rpms
-    match: [/rpms, /build, /rpcs, /architecture, /domain-model, /security, /packages]
+    match: [/rpms, /build, /install, /rpcs, /architecture, /domain-model, /security, /packages]
   - label: Applications
     url: /applications
-    match: [/applications]
+    match: [/applications, /demo]
 
-actions:
-  - label: Try it
-    url: /demo
-    match: [/demo]
-  - label: Install it
-    url: /install
-    match: [/install]
-  - label: Contribute
-    url: https://github.com/openrpms
-    external: true
+# actions:
+#   - label: Try it
+#     url: /demo
+#     match: [/demo]
+#   - label: Install it
+#     url: /install
+#     match: [/install]
+#   - label: Contribute
+#     url: https://github.com/openrpms
+#     external: true
 
 footer:
   - label: About RPMS
@@ -42,6 +43,9 @@ footer:
     url: /blog
   - label: Licensing
     url: /licensing
+  - label: Contribute
+    url: https://github.com/openrpms
+    external: true
   - label: IHS RPMS
     url: https://www.ihs.gov/rpms/
     external: true
