@@ -39,15 +39,6 @@ description: "Field notes from building and maintaining open-source RPMS infrast
                 {{ post.excerpt | strip_html | truncate: 200 }}
               </p>
             </div>
-            <div class="mt-6 flex border-t border-neutral-900/5 pt-6 dark:border-neutral-100/5">
-              <div class="relative flex items-center gap-x-4">
-                <div class="text-sm/6">
-                  <p class="font-semibold text-neutral-900 dark:text-neutral-100">
-                    {{ post.author | default: "Author" }}
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
         </article>
         {% endfor %}
