@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "jekyll with tailwind to s3 via github actions",
   "dependencies": {
-    "@tailwindcss/cli": "^4.1.0"
+    "@tailwindcss/cli": "^4.1.0",
+    "@tailwindcss/typography": "^0.5.20"
   },
   "scripts": {
     "build:css": "npx @tailwindcss/cli -i ./assets/css/tailwind.css -o ./assets/css/main.css --minify",
@@ -19,5 +20,8 @@
   "bugs": {
     "url": "https://github.com/afomi/jekyll-with-tailwind/issues"
   },
-  "homepage": "https://github.com/afomi/jekyll-with-tailwind#readme"
+  "homepage": "https://github.com/afomi/jekyll-with-tailwind#readme",
+  "overrides": {
+    "postcss-selector-parser": "6.1.6"
+  }
 }
